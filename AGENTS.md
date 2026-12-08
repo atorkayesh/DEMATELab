@@ -34,7 +34,7 @@ Browser ──► web (TanStack Start, :3000) ──► api (FastAPI, :50001, /a
 
 ```
 apps/api/       FastAPI app (see apps/api/AGENTS.md)
-apps/web/       TanStack Start app (Typeform-style flow on /, results, /status)
+apps/web/       TanStack Start app (landing on /, Typeform-style flow on /lab, results, /status)
 nginx/          Shared HTTPS proxy for the VPS (DEMATELab + PCK) and its orchestration (just proxy …)
 qt-app/         Legacy PySide6 app, its own Makefile and Compose files (read-only reference)
 data/examples/  Sample workbooks

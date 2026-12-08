@@ -1,15 +1,19 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { LandingPage } from "@/components/page-specific/landing/LandingPage";
+import { LANDING_META } from "@/constants/landing.constants";
+import { PAGE_TITLES } from "@/constants/layout.constants";
 import { flowSearchSchema } from "@/interfaces/analysis.interface";
 import { redirectLegacyFlowSearch } from "@/utils/route.utils";
 
-/**
- * The analysis flow moved to `/lab`. Old `/?step=…` links keep their step; `/` itself sends
- * visitors on to `/lab` until the landing page takes its place.
- */
+/** The landing page. Old `/?step=…` links (the flow lived here before) redirect to `/lab`. */
 export const Route = createFileRoute("/")({
   validateSearch: flowSearchSchema,
-  beforeLoad: ({ search }) => {
-    redirectLegacyFlowSearch(search);
-    throw redirect({ to: "/lab", replace: true });
-  },
+  beforeLoad: ({ search }) => redirectLegacyFlowSearch(search),
+  head: () => ({
+    meta: [
+      { title: PAGE_TITLES.HOME },
+      { name: "description", content: LANDING_META.DESCRIPTION },
+    ],
+  }),
+  component: LandingPage,
 });

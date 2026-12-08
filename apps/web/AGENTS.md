@@ -47,24 +47,30 @@ The pnpm version is pinned in `package.json` (`packageManager`) and in both Dock
 
 ```
 apps/web/src/
-├── routes/         # __root.tsx (document shell, AppLayout, devtools), index.tsx (/, the analysis
-│                   # flow, `?step=` validated by flowSearchSchema), status.tsx (/status)
+├── routes/         # __root.tsx (document shell, AppLayout, devtools), index.tsx (/, the landing
+│                   # page; `/?step=` redirects to /lab), lab.tsx (/lab, the analysis flow, `?step=`
+│                   # validated by flowSearchSchema), status.tsx (/status)
 ├── components/
 │   ├── ui/         # Shadcn components (alert-dialog, badge, button, card, checkbox, dialog, input,
 │   │               # scroll-area, select, separator, sonner, tabs)
-│   ├── general/    # AppLayout, AppHeader, AppFooter, PageHeader, SectionCard, NumberStepper,
-│   │               # InlineError, ZoomableImage, DownloadButton, NotFound
+│   ├── general/    # AppLayout, AppHeader, HeaderNav, OpenLabButton, AppFooter, PageHeader,
+│   │               # SectionCard, NumberStepper, InlineError, ZoomableImage, DownloadButton,
+│   │               # NotFound
 │   └── page-specific/
-│       ├── analysis/   # The / page: FlowShell (route component) and FlowStep, the steps (SolverStep …
+│       ├── analysis/   # The /lab page: FlowShell (route component) and FlowStep, the steps (SolverStep …
 │       │               # ExpertMatrixStep, ReviewStep), StepFrame/StepNavigation/StepProgress/StepList,
 │       │               # the matrix editor (MatrixGrid, MatrixCell, MatrixImportActions), dialogs, and
 │       │               # the results (ResultsCard, ExportBar, ResultTabs and its panels)
+│       ├── landing/    # The / page: LandingPage, LandingHero, Eyebrow, PreviewCard
+│       │               # (PreviewCausalDiagram, PreviewLegend, PreviewMatrix), MethodStrip,
+│       │               # LandingSection, PointCard, WhyItMattersSection, HowItWorksSection, FaqSection
 │       └── status/     # ApiHealthCard, StatusRow
 ├── hooks/          # scales, analysis, flow, import, chart, export, explanation, health, object-url
 ├── services/       # One per API area: scales, weights, analysis, charts, export, import, explanation, health
 ├── store/          # analysis.store.ts (Zustand): the answers and the results snapshot
 ├── utils/          # api, api-error, download, format, matrix, validation, analysis-request, flow,
-│                   # result, stepper
+│                   # result, stepper, route (legacy `/?step=` redirect), landing (preview SVG
+│                   # geometry)
 ├── interfaces/     # Zod schemas and types mirroring the API models
 ├── constants/      # UI text the API does not provide, one *.constants.ts per area
 ├── test/           # Test fixtures (API-shaped data) and render helpers; imported by tests only
@@ -89,7 +95,8 @@ apps/web/src/
   components. Types live in `interfaces/`, not in component files.
 - **Constants** live in `src/constants/`, one `*.constants.ts` per area. They hold only UI text and
   numbers the API does not provide: defaults, labels, limits and linguistic terms come from
-  `GET /scales` (`useScales`), never from constants.
+  `GET /scales` (`useScales`), never from constants. The one exception is the landing preview's fixed
+  sample (see Landing below).
 - **No DEMATEL maths in the browser.** Every computed value (matrices, scores, groups, thresholds,
   summary numbers, weight corrections, charts) comes from the API; the browser only formats them
   (rounding, tuple strings) and counts edited cells for the Review step.
@@ -101,12 +108,27 @@ apps/web/src/
 
 ## Architecture
 
-**Layout:** `__root.tsx` renders every page inside `AppLayout`: `AppHeader` (logo, "DEMATELab",
-"Cause and Effect Analysis"; no navigation), a `<main>`, and `AppFooter`, centred and at most
-`max-w-layout` (1200px). Every page must work from 320px wide; wide content (matrix grid, result
-tables, charts, tab list) scrolls inside its box, never the page.
+**Layout:** `__root.tsx` renders every page inside `AppLayout`: the full-width `AppHeader` (logo and
+"DEMATELab" linking to `/`; `HeaderNav` with the landing sections "Why it matters", "How it works",
+"FAQ" as anchors on `/` and `/#…` elsewhere, hidden below `md`; "Open DEMATELab" to `/lab` on `/`,
+"Home" elsewhere; below 360px the button narrows and drops its arrow so it fits beside the name at
+305px), then a `<main>` and `AppFooter`, centred and at most `max-w-layout` (1200px).
+Every page must work from 320px wide; wide content (matrix grid, result tables, charts, tab list)
+scrolls inside its box, never the page.
 
-**Flow:** `/` is one question per step. `FlowShell` loads `/scales`, reads `step` from the search
+**Landing:** `/` introduces DEMATELab (hero, preview card, method strip, sections with the ids
+`why-it-matters`, `how-it-works`, `faq`), as recorded in
+[Landing Page At `/`, The Analysis Tool At `/lab`](../../docs/decisions/2026-12-08-landing-page-and-lab-route.md).
+Its copy lives in `constants/landing.constants.ts`, whose `LANDING_SECTIONS` holds each section's id and
+label (the top bar's `HEADER_NAV` is built from it; `landing.constants.ts` must not import
+`layout.constants.ts`); every claim must match what the API and this app do (solvers, limits, import,
+exports, what the AI explanation sends), so check the code when the features change. The preview card's causal diagram and total
+relation matrix are one fixed, labelled illustrative sample produced once by the API and stored in
+`constants/landing-preview.constants.ts` (the input is in its comment); nothing is computed in the
+browser, and `landing-preview.constants.test.ts` keeps the diagram and the matrix consistent. `/?step=…` (the flow's old address)
+redirects to `/lab?step=…` in `beforeLoad` (`utils/route.utils.ts`).
+
+**Flow:** `/lab` is one question per step. `FlowShell` loads `/scales`, reads `step` from the search
 params, and redirects any step whose earlier steps are not answered to the first unanswered one
 (`utils/flow.utils.ts`). Steps: solver, threshold, experts, factors, factor-names, expert-weights,
 `matrix-1…k`, review, then results (full width). `StepFrame` handles Enter (continue; ignored in
@@ -123,8 +145,9 @@ Re-run; the old results stay until then.
 **State rule (store):** `store/analysis.store.ts` holds the answers and, after a run, the
 **request snapshot** with its results. Results, charts, exports and the AI explanation always use the
 snapshot, never the current answers, so edits after a run never mix with old results. Nothing is
-persisted (no localStorage). `MatrixCell` subscribes to its own cell, and `setCell` copies only the
-changed row, so editing a cell does not re-render the grid.
+persisted (no localStorage): the store lives as long as the page, so moving between `/` and `/lab`
+keeps the project, and a reload clears it. `MatrixCell` subscribes to its own cell, and `setCell`
+copies only the changed row, so editing a cell does not re-render the grid.
 
 **Matrix editor:** a shadcn `Select` per cell (tests pick options with `pickOption` from `test/select.ts`), rows and columns virtualised with
 `@tanstack/react-virtual` (fixed sizes in `MATRIX_GRID`), header row and column sticky. Only the open

@@ -187,7 +187,7 @@ just down
 just prod      # production: API (gunicorn) and web, served by the VPS's shared HTTPS proxy
 ```
 
-- Web app: `http://localhost:3000` (details: [`apps/web/README.md`](apps/web/README.md)).
+- Web app: `http://localhost:3000` (landing page; the analysis tool is at `/lab`; details: [`apps/web/README.md`](apps/web/README.md)).
 - API: `http://localhost:50001/api/v1`, interactive docs at `http://localhost:50001/api/docs`. Endpoints,
   request format, and local runs without Docker: [`apps/api/README.md`](apps/api/README.md).
 - Ports 50001 and 3000 are fixed; stop other apps using them first.

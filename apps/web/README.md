@@ -4,14 +4,17 @@ TanStack Start frontend for DEMATELab, the cause-and-effect (DEMATEL) analysis t
 Qt desktop window (`qt-app/`, kept for reference) with a web app; every number comes from the API in
 `apps/api`.
 
-The home page (`/`) is one question per screen (Typeform style): solver, threshold method, number of
-experts, number of factors, factor names, expert names and weights, one matrix per expert (with Excel
-import), and a review step that runs the analysis. Results (summary, matrices, R/C scores, causal
-diagram, heatmaps, AI explanation, exports) open full width. Browser Back/Forward move between the
-steps (`?step=`), and any earlier answer can be changed; results then show an "out of date" banner
-with Re-run. The API health is at `/status` (not linked).
+The home page (`/`) introduces DEMATELab: what it does, an illustrative preview, how it works and a
+short FAQ, with "Open DEMATELab" leading to the tool. The tool (`/lab`) is one question per screen
+(Typeform style): solver, threshold method, number of experts, number of factors, factor names, expert
+names and weights, one matrix per expert (with Excel import), and a review step that runs the
+analysis. Results (summary, matrices, R/C scores, causal diagram, heatmaps, AI explanation, exports)
+open full width. Browser Back/Forward move between the steps (`?step=`; old `/?step=` links redirect
+to `/lab`), and any earlier answer can be changed; results then show an "out of date" banner with
+Re-run. The API health is at `/status` (not linked).
 
-Nothing is saved: a reload starts a new analysis, as in the Qt app.
+Nothing is saved: a reload starts a new analysis, as in the Qt app. Moving between `/` and `/lab`
+keeps the project.
 
 The logo is `public/logo.png`, with `public/favicon.ico` (48 px) and `public/apple-touch-icon.png`
 (180 px), rendered from `qt-app/DEMATELab/DEMATELab/assets/logo.png`.

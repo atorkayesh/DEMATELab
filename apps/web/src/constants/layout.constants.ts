@@ -1,3 +1,5 @@
+import { LANDING_SECTIONS } from "@/constants/landing.constants";
+
 export const APP_NAME = "DEMATELab";
 
 export const APP_SUBTITLE = "Cause and Effect Analysis";
@@ -17,6 +19,19 @@ export const PAGE_TITLES = {
   HOME: `${APP_NAME} · ${APP_SUBTITLE}`,
   LAB: `Analysis · ${APP_NAME}`,
   STATUS: `Status · ${APP_NAME}`,
+} as const;
+
+/** Top bar: section links of the landing page (anchors on `/`, `/#…` elsewhere) and its actions. */
+export const HEADER_NAV = [
+  LANDING_SECTIONS.WHY,
+  LANDING_SECTIONS.HOW,
+  LANDING_SECTIONS.FAQ,
+] as const;
+
+export const HEADER_TEXT = {
+  NAV_LABEL: "Sections",
+  OPEN_LAB: `Open ${APP_NAME}`,
+  HOME: "Home",
 } as const;
 
 export const NOT_FOUND_TEXT = {

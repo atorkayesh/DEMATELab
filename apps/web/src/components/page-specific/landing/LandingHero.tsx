@@ -1,5 +1,6 @@
 import { ArrowDownIcon } from "lucide-react";
 import { OpenLabButton } from "@/components/general/OpenLabButton";
+import { SectionLink } from "@/components/general/SectionLink";
 import { Eyebrow } from "@/components/page-specific/landing/Eyebrow";
 import { PreviewCard } from "@/components/page-specific/landing/PreviewCard";
 import { buttonVariants } from "@/components/ui/button";
@@ -26,8 +27,8 @@ export function LandingHero() {
         </p>
         <div className="flex flex-wrap gap-3">
           <OpenLabButton className={CTA_SIZE} />
-          <a
-            href={`#${LANDING_SECTIONS.HOW.id}`}
+          <SectionLink
+            sectionId={LANDING_SECTIONS.HOW.id}
             className={cn(
               buttonVariants({ variant: "outline" }),
               CTA_SIZE,
@@ -36,7 +37,7 @@ export function LandingHero() {
           >
             {HERO_TEXT.EXPLORE}
             <ArrowDownIcon data-icon="inline-end" aria-hidden="true" />
-          </a>
+          </SectionLink>
         </div>
         <p className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:gap-2.5">
           {HERO_TEXT.META.map((item, index) => (

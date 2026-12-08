@@ -53,9 +53,9 @@ apps/web/src/
 ├── components/
 │   ├── ui/         # Shadcn components (alert-dialog, badge, button, card, checkbox, dialog, input,
 │   │               # scroll-area, select, separator, sonner, tabs)
-│   ├── general/    # AppLayout, AppHeader, HeaderNav, OpenLabButton, AppFooter, PageHeader,
-│   │               # SectionCard, NumberStepper, InlineError, ZoomableImage, DownloadButton,
-│   │               # NotFound
+│   ├── general/    # AppLayout, AppHeader, HeaderNav, OpenLabButton, SectionLink, AppFooter,
+│   │               # PageHeader, SectionCard, NumberStepper, InlineError, ZoomableImage,
+│   │               # DownloadButton, NotFound
 │   └── page-specific/
 │       ├── analysis/   # The /lab page: FlowShell (route component) and FlowStep, the steps (SolverStep …
 │       │               # ExpertMatrixStep, ReviewStep), StepFrame/StepNavigation/StepProgress/StepList,
@@ -70,7 +70,7 @@ apps/web/src/
 ├── store/          # analysis.store.ts (Zustand): the answers and the results snapshot
 ├── utils/          # api, api-error, download, format, matrix, validation, analysis-request, flow,
 │                   # result, stepper, route (legacy `/?step=` redirect), landing (preview SVG
-│                   # geometry)
+│                   # geometry), scroll (smooth scroll to a section, then focus it)
 ├── interfaces/     # Zod schemas and types mirroring the API models
 ├── constants/      # UI text the API does not provide, one *.constants.ts per area
 ├── test/           # Test fixtures (API-shaped data) and render helpers; imported by tests only
@@ -125,7 +125,11 @@ label (the top bar's `HEADER_NAV` is built from it; `landing.constants.ts` must 
 exports, what the AI explanation sends), so check the code when the features change. The preview card's causal diagram and total
 relation matrix are one fixed, labelled illustrative sample produced once by the API and stored in
 `constants/landing-preview.constants.ts` (the input is in its comment); nothing is computed in the
-browser, and `landing-preview.constants.test.ts` keeps the diagram and the matrix consistent. `/?step=…` (the flow's old address)
+browser, and `landing-preview.constants.test.ts` keeps the diagram and the matrix consistent. In-page
+links use `SectionLink` (keeps `href="#id"`, scrolls smoothly, instant under reduced motion, then moves
+focus to the section, which has `tabIndex={-1}` and no focus outline; the URL hash is not changed;
+modified clicks are left to the browser); never set `scroll-behavior: smooth` on `html`, which would also
+animate the router's scroll to the top between `/lab` steps. `/?step=…` (the flow's old address)
 redirects to `/lab?step=…` in `beforeLoad` (`utils/route.utils.ts`).
 
 **Flow:** `/lab` is one question per step. `FlowShell` loads `/scales`, reads `step` from the search

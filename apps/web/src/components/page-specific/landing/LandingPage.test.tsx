@@ -37,6 +37,7 @@ describe("LandingPage", () => {
     ]) {
       const section = container.querySelector(`section#${id}`);
       expect(section?.getAttribute("aria-labelledby")).toBe(`${id}-title`);
+      expect(section?.getAttribute("tabindex")).toBe("-1");
       expect(
         screen.getByRole("heading", { level: 2, name: title }),
       ).toBeDefined();

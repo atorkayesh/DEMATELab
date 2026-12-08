@@ -3,6 +3,7 @@ import { Eyebrow } from "@/components/page-specific/landing/Eyebrow";
 
 /**
  * A landing section with an anchor id (target of the top bar's links), eyebrow, title and intro.
+ * `tabIndex={-1}` lets `SectionLink` move focus here after scrolling; that focus shows no outline.
  */
 export function LandingSection({
   id,
@@ -22,7 +23,8 @@ export function LandingSection({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="flex w-full scroll-mt-6 flex-col gap-10 border-t border-border py-16 sm:py-20"
+      tabIndex={-1}
+      className="flex w-full scroll-mt-6 flex-col gap-10 border-t border-border py-16 outline-none sm:py-20"
     >
       <div className="flex max-w-2xl flex-col gap-4">
         <Eyebrow>{eyebrow}</Eyebrow>

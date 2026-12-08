@@ -15,6 +15,7 @@ export const APP_LOGO_PATH = "/logo.png";
 
 export const PAGE_TITLES = {
   HOME: `${APP_NAME} · ${APP_SUBTITLE}`,
+  LAB: `Analysis · ${APP_NAME}`,
   STATUS: `Status · ${APP_NAME}`,
 } as const;
 

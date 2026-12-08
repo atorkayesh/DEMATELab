@@ -22,16 +22,18 @@ vi.mock("@/services/weights.service", () => ({
 
 const store = () => useAnalysisStore.getState();
 
-/** The `/` route with a real router on a memory history, as in the app. */
+/** The `/lab` route with a real router on a memory history, as in the app. */
 function renderFlow(step: string) {
   const rootRoute = createRootRoute();
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: "/",
+    path: "/lab",
     validateSearch: flowSearchSchema,
     component: FlowShell,
   });
-  const history = createMemoryHistory({ initialEntries: [`/?step=${step}`] });
+  const history = createMemoryHistory({
+    initialEntries: [`/lab?step=${step}`],
+  });
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute]),
     history,

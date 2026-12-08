@@ -11,7 +11,7 @@ import { useAnalysisStore } from "@/store/analysis.store";
  * the first step. Hidden while there is nothing to clear.
  */
 export function StartOverButton({ disabled = false }: { disabled?: boolean }) {
-  const navigate = useNavigate({ from: "/" });
+  const navigate = useNavigate({ from: "/lab" });
   const hasData = useAnalysisStore(
     (state) => state.answered.length > 0 || state.results !== null,
   );

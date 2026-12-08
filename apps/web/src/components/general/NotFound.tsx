@@ -12,7 +12,7 @@ export function NotFound() {
         </h1>
         <p className="text-muted-foreground">{NOT_FOUND_TEXT.BODY}</p>
       </PageHeader>
-      <Link to="/" className="underline underline-offset-4">
+      <Link to="/lab" className="underline underline-offset-4">
         {NOT_FOUND_TEXT.LINK}
       </Link>
     </div>

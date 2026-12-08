@@ -49,7 +49,12 @@ export interface StepProps {
   onBack: (() => void) | null;
 }
 
-/** Search params of `/`: the open step; anything invalid is dropped (the guard then redirects). */
+/**
+ * Search params of `/lab`: the open step; anything invalid is dropped (the guard then redirects).
+ * `/` accepts the same params only to redirect old `/?step=…` links to `/lab`.
+ */
 export const flowSearchSchema = z.object({
   step: z.string().optional().catch(undefined),
 });
+
+export type FlowSearch = z.infer<typeof flowSearchSchema>;

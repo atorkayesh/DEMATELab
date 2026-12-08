@@ -175,7 +175,10 @@
       linear-gradient(180deg, #fbf9f5 0%, var(--background) 40%, #f4f1ea 100%);
     min-height: 100vh;
   }
+  /* Always reserve the scrollbar's space, so the centred layout (and the logo) does not shift between
+     pages that scroll (/) and pages that do not (/lab). */
   html {
     @apply font-sans;
+    scrollbar-gutter: stable;
   }
 }
